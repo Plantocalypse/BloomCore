@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.18)
+project(BloomCore VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(BloomCore SHARED
+    src/log.cpp
+    src/module.cpp
+    src/compat.cpp
+    src/factory.cpp
+    src/extension.cpp
+    src/animation.cpp
+    src/resources.cpp
+    src/api.cpp)
+target_include_directories(BloomCore PUBLIC include)
+target_compile_options(BloomCore PRIVATE -Wall -Wextra -Werror -fvisibility=hidden)
+target_link_libraries(BloomCore PRIVATE ${CMAKE_DL_LIBS})
+if(ANDROID)
+    target_link_libraries(BloomCore PRIVATE log)
+    target_link_options(BloomCore PRIVATE "-Wl,-z,max-page-size=16384")
+endif()
+
+option(BLOOMCORE_TESTS "Build self-test" ON)
+if(BLOOMCORE_TESTS)
+    add_executable(bloom_test tests/test_main.cpp)
+    target_compile_options(bloom_test PRIVATE -Wall -Wextra -Werror)
+    target_link_libraries(bloom_test PRIVATE BloomCore ${CMAKE_DL_LIBS})
+    enable_testing()
+    add_test(NAME bloom_test COMMAND bloom_test)
+endif()

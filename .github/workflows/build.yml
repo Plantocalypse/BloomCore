@@ -1,0 +1,13 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh build_android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libBloomCore
+          path: build/*/libBloomCore.so
+          if-no-files-found: error
