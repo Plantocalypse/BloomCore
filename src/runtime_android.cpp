@@ -8,6 +8,9 @@
 #include "bloomcore/crash.h"
 #include "bloomcore/log.h"
 #include "bloomcore/module.h"
+#ifdef BLOOM_WITH_HOOK
+#include "game_log.h"
+#endif
 
 #ifdef BLOOM_WITH_HOOK
 #include "And64InlineHook.hpp"
@@ -88,6 +91,7 @@ __attribute__((constructor)) void startRuntime() {
     const std::string line = "START libPVZ2 buildId=" + game.value.buildId;
     bloom::modLog(line.c_str());
 #ifdef BLOOM_WITH_HOOK
+    installGameErrorLog(game.value);
     installAssetHook(game.value, dir);
 #endif
 }
