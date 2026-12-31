@@ -1,0 +1,24 @@
+{
+  "#comment": "BELUM DIKENALI GAME. objclass ini belum terdaftar di refleksi PvZ2. Jangan masukkan ke OBB sebelum pendaftarannya dibuat.",
+  "objects": [
+    {
+      "aliases": ["AnubisSummon"],
+      "objclass": "ActionCustomSummon",
+      "objdata": {
+        "ZombieType": "mummy",
+        "Count": 2,
+        "LaneOffset": 1,
+        "GridXOffset": -0.5
+      }
+    },
+    {
+      "aliases": ["AnubisBoneShot"],
+      "objclass": "ActionCustomProjectile",
+      "objdata": {
+        "ProjectileType": "GANTI_DENGAN_PROYEKTIL_YANG_ADA",
+        "TriggerFrame": "fire",
+        "DamageOverride": 40.0
+      }
+    }
+  ]
+}

@@ -1,9 +1,17 @@
 #include <cstdio>
 #include <fstream>
 
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <csignal>
+#include <sstream>
+
+#include "bloomcore/actions.h"
 #include "bloomcore/animation.h"
 #include "bloomcore/api.h"
 #include "bloomcore/compat.h"
+#include "bloomcore/crash.h"
 #include "bloomcore/extension.h"
 #include "bloomcore/factory.h"
 #include "bloomcore/module.h"
@@ -22,6 +30,15 @@ static int failures = 0;
 
 struct Seed : Object {
     const char* typeName() const override { return "Seed"; }
+};
+
+struct FakeGame : GameBridge {
+    int spawned = 0, fired = 0;
+    int laneCount() const override { return 5; }
+    bool spawnZombie(const std::string&, int, float) override { return ++spawned > 0; }
+    bool fireProjectile(const std::string&, const ActorPosition&, float) override {
+        return ++fired > 0;
+    }
 };
 
 int main() {
@@ -79,6 +96,31 @@ int main() {
     CHECK(obb.ok() && obb.value.versionCode == 123 && obb.value.package == "com.example.game");
     CHECK(!parseObbName("main.x.a.obb").ok());
     CHECK(!parseObbName("main.1.obb").ok());
+
+    FakeGame game;
+    CHECK(runSummon({"mummy", 3, 1, 1.0f}, {2, 5}, game).value == 3);
+    CHECK(runSummon({"mummy", 1, 9, 0}, {2, 5}, game).status == Status::OutOfRange);
+    CHECK(runSummon({"", 1, 0, 0}, {2, 5}, game).status == Status::InvalidArgument);
+    CHECK(runProjectile({"bone", 12, "", -1}, 11, "", {2, 5}, game) == Status::NotFound);
+    CHECK(runProjectile({"bone", 12, "", -1}, 12, "", {2, 5}, game) == Status::Ok);
+    CHECK(runProjectile({"bone", -1, "fire", 40}, 3, "fire", {2, 5}, game) == Status::Ok);
+    CHECK(game.fired == 2);
+
+    std::remove("crash_tmp.txt");
+    const pid_t child = fork();
+    if (child == 0) {
+        installCrashLogger("crash_tmp.txt");
+        noteAsset("PARTICLE_TEST");
+        std::raise(SIGSEGV);
+        _exit(0);
+    }
+    int state = 0;
+    waitpid(child, &state, 0);
+    CHECK(WIFSIGNALED(state) && WTERMSIG(state) == SIGSEGV);
+    std::stringstream report;
+    report << std::ifstream("crash_tmp.txt").rdbuf();
+    CHECK(report.str().find("lastAsset=PARTICLE_TEST") != std::string::npos);
+    std::remove("crash_tmp.txt");
 
     std::printf(failures ? "%d failure(s)\n" : "ALL TESTS PASSED\n", failures);
     return failures ? 1 : 0;

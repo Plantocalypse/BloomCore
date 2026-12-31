@@ -13,11 +13,30 @@ add_library(BloomCore SHARED
     src/extension.cpp
     src/animation.cpp
     src/resources.cpp
-    src/api.cpp)
+    src/api.cpp
+    src/crash.cpp
+    src/actions.cpp)
 target_include_directories(BloomCore PUBLIC include)
 target_compile_options(BloomCore PRIVATE -Wall -Wextra -Werror -fvisibility=hidden)
 target_link_libraries(BloomCore PRIVATE ${CMAKE_DL_LIBS})
 if(ANDROID)
+    target_sources(BloomCore PRIVATE src/runtime_android.cpp)
+    option(BLOOMCORE_DOBBY "Fetch Dobby and enable hooks" ON)
+    if(BLOOMCORE_DOBBY)
+        enable_language(C ASM)
+        include(FetchContent)
+        FetchContent_Declare(dobby
+            GIT_REPOSITORY https://github.com/jmpews/Dobby
+            GIT_TAG 5dfc8546954ce3b3198132ab13fddb89ee92cdd7)
+        FetchContent_GetProperties(dobby)
+        if(NOT dobby_POPULATED)
+            FetchContent_Populate(dobby)
+            add_subdirectory(${dobby_SOURCE_DIR} ${dobby_BINARY_DIR} EXCLUDE_FROM_ALL)
+        endif()
+        target_link_libraries(BloomCore PRIVATE dobby_static)
+        target_include_directories(BloomCore PRIVATE ${dobby_SOURCE_DIR}/include)
+        target_compile_definitions(BloomCore PRIVATE BLOOM_WITH_DOBBY)
+    endif()
     target_link_libraries(BloomCore PRIVATE log)
     target_link_options(BloomCore PRIVATE "-Wl,-z,max-page-size=16384")
 endif()
