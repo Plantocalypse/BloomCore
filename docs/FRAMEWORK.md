@@ -33,3 +33,7 @@ Nomor 2-4 lalu dipakai untuk mengimplementasikan `GameBridge` (`actions.h`).
 Lihat `examples/actions.json`. Aksi dirujuk dari properti zombie dengan
 `RTID(AnubisSummon@ZombieActions)`, bukan ditulis langsung di ZombieTypes.
 Cocokkan nama field daftar aksinya dengan file JSON milikmu.
+
+## Hook
+Memakai And64InlineHook (MIT), hanya arm64-v8a. Dobby tidak lolos build dengan NDK.
+Di armeabi-v7a hook tidak aktif.

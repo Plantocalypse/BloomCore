@@ -9,8 +9,8 @@
 #include "bloomcore/log.h"
 #include "bloomcore/module.h"
 
-#ifdef BLOOM_WITH_DOBBY
-#include "dobby.h"
+#ifdef BLOOM_WITH_HOOK
+#include "And64InlineHook.hpp"
 #endif
 
 namespace {
@@ -25,7 +25,7 @@ std::string packageName() {
     return std::string(name).substr(0, std::string(name).find(':'));
 }
 
-#ifdef BLOOM_WITH_DOBBY
+#ifdef BLOOM_WITH_HOOK
 // ===== ASSET HOOK ==========================================================
 // ASSUMED signature: void* load(void* self, const char* name)
 // This is NOT verified against PvZ2. Only add "AssetLoad_ptr_cstr" to the
@@ -62,10 +62,9 @@ void installAssetHook(const bloom::ModuleInfo& game, const std::string& dir) {
         if (std::fscanf(f, "%127s", gFallback) != 1) gFallback[0] = 0;
         std::fclose(f);
     }
-    const int rc = DobbyHook(reinterpret_cast<void*>(address.value),
-                             reinterpret_cast<void*>(assetHook),
-                             reinterpret_cast<void**>(&gAssetOriginal));
-    BLOOM_LOGI("asset hook: %s", rc == 0 ? "installed" : "FAILED");
+    A64HookFunction(reinterpret_cast<void*>(address.value), reinterpret_cast<void*>(assetHook),
+                    reinterpret_cast<void**>(&gAssetOriginal));
+    BLOOM_LOGI("asset hook: %s", gAssetOriginal ? "installed" : "FAILED");
 }
 #endif
 
@@ -88,7 +87,7 @@ __attribute__((constructor)) void startRuntime() {
     }
     const std::string line = "START libPVZ2 buildId=" + game.value.buildId;
     bloom::modLog(line.c_str());
-#ifdef BLOOM_WITH_DOBBY
+#ifdef BLOOM_WITH_HOOK
     installAssetHook(game.value, dir);
 #endif
 }
