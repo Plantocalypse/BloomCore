@@ -27,7 +27,7 @@ if(ANDROID)
         include(FetchContent)
         FetchContent_Declare(dobby
             GIT_REPOSITORY https://github.com/jmpews/Dobby
-            GIT_TAG 5dfc8546954ce3b3198132ab13fddb89ee92cdd7)
+            GIT_TAG acc7ee0a368b63d50daf09f047ba18801d8d55fa)
         FetchContent_GetProperties(dobby)
         if(NOT dobby_POPULATED)
             FetchContent_Populate(dobby)
